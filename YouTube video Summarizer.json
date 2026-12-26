@@ -1,0 +1,123 @@
+{
+  "name": "YouTube video Summarizer",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "298d9bb8-eb28-407d-9c46-5efc258ebb3b",
+      "name": "Telegram Trigger",
+      "webhookId": "4f2ee762-943a-4dd5-8605-0ef688523cec",
+      "credentials": {
+        "telegramApi": {
+          "id": "APi2ep6U4xc7Uybt",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "id"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a helpful AI assistant. Summarize the following YouTube video clearly in simple Roman English (Hinglish):\n{{ $json.message.text }}\n\nGive me:\n1. Main Topic (1 line)\n2. 5 Key Takeaways (bullet points)\n3. Who should watch this (1 line)\n"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        0
+      ],
+      "id": "af75ec32-9c48-462a-95dc-2c3b9ffd01f8",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.content.parts[0].text }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        528,
+        -16
+      ],
+      "id": "0c40d39b-9543-4d5e-b48f-23fe72bed2ed",
+      "name": "Send a text message",
+      "webhookId": "fdfae49a-db89-4ed4-8236-3b02682c40fc",
+      "credentials": {
+        "telegramApi": {
+          "id": "APi2ep6U4xc7Uybt",
+          "name": "Telegram account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cb39e5cd-48b1-4004-aba0-a7f99385ff07",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a151f0c40ac6a90402d1cc45d93f6d9e37952fa9368bab80f93ca37c50c2f48e"
+  },
+  "nodeGroups": [],
+  "id": "385CPLgsflSLNmsE",
+  "tags": []
+}
